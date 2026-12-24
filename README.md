@@ -63,6 +63,8 @@ The `.wmdb` also opens directly in the standard SQL Server Compact 4.0 ADO.NET p
   `DeviceCore`, `DeviceMediaCore`, `DeviceShareCore`, `MetadataRequestCore`, `DeletedFilesCore`,
   `OtherCore`. `MusicCore` has 67 columns.
 - Script: `sqlce/sqlce_read.ps1`.
+- Schema dump (INFORMATION_SCHEMA.TABLES / COLUMNS / INDEXES): `sqlce/schema.md` (15 tables,
+  508 columns) and `sqlce/schema.json`.
 
 ## Files
 
