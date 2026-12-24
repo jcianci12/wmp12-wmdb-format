@@ -4,10 +4,11 @@
 **Target file:** `%LOCALAPPDATA%\Microsoft\Media Player\CurrentDatabase_400.wmdb`
 (47,448,064 bytes = 11,584 pages of 4096 bytes; same file also `LocalMLS_*.wmdb`, `wmpfolders.wmdb`)
 **Binary:** `C:\Windows\System32\wmp.dll` (10,620,928 bytes, SHA-256 `04859601…84EE1E`)
-**Status:** partial — container, checksum, page map, page types and the data-page slot directory
-are verified against the real file. Row/record column encoding is decoded only in outline (see
-"Open"). Everything below was checked either by porting the decompiled logic to Python and
-replaying it over the whole file, or by reading the data.
+**Status:** the container format is reverse engineered (page header, checksum, page map, page
+types, data-page slot directory, record layout, catalog descriptors). **Practical read: the
+file opens directly with the SQL Server Compact 4.0 ADO.NET provider** — see Layer 8 at the
+end (15 tables, 508 columns, plain SQL). Everything below was checked either by porting the
+decompiled logic to Python and replaying it over the whole file, or by reading the data.
 
 ## Answer to "what is SQL CE / SSCE"
 
