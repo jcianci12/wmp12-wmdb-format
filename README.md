@@ -47,6 +47,23 @@ python wmdb.py catalog CurrentDatabase_400.wmdb
 | `__SysObjects` | 38 columns; static descriptor table (type, length, group mask, target Column field offset) recovered; column-ordinal order layout; 33 tables / 365 columns read from the catalog |
 | sample | a MusicCore row decodes to title, file path, genre, artists, album, sort keys (see doc) |
 
+
+## Direct read with SQL Server Compact 4.0 (verified)
+
+The `.wmdb` also opens directly in the standard SQL Server Compact 4.0 ADO.NET provider
+(`System.Data.SqlServerCe`) - no custom row decoder needed for data extraction:
+
+- Get `System.Data.SqlServerCe.dll` + the native `sqlce*40.dll` files (NuGet package
+  `Umbraco.SqlServerCE` 4.0.0.1: `lib/net472` + `runtimes/win-x64/native`).
+- Use Windows PowerShell 5.1 (`.NET Framework`), not PowerShell 7.
+- Connection string: `Data Source=<copy>.wmdb;Mode=Read Only;Temp File Directory=<dir>;`
+  (`Mode=Read Only` fails without a temp path).
+- `INFORMATION_SCHEMA.TABLES` lists 15 tables: `MusicCore`, `MusicExtended`, `PlaylistCore`,
+  `PhotoCore`, `PhotoExtended`, `VideoCore`, `VideoExtended`, `RadioCore`, `UserCore`,
+  `DeviceCore`, `DeviceMediaCore`, `DeviceShareCore`, `MetadataRequestCore`, `DeletedFilesCore`,
+  `OtherCore`. `MusicCore` has 67 columns.
+- Script: `sqlce/sqlce_read.ps1`.
+
 ## Files
 
 - `wmdb-format.md` — full write-up: evidence, layouts, code anchors, open questions.

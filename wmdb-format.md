@@ -360,3 +360,41 @@ Note: the first 4 bytes are a checksum, so the "header magic" recorded earlier
 5. **bitmap** (type 8) and **heap** (type 3) pages.
 6. Write a full row → (column, value) decoder and dump the Track rows to compare against
    the WMP COM API export (both read the same `E:\Media\music` library).
+
+## Layer 8 - direct read with the SQL CE 4.0 provider (verified 2026-12-24)
+
+The `.wmdb` opens directly in the standard **SQL Server Compact 4.0** ADO.NET provider
+(`System.Data.SqlServerCe`, assembly 4.0.0.1 / runtime 4.0.8902.1). No custom row decoder needed
+for data extraction.
+
+How it was run (Windows PowerShell 5.1, .NET Framework):
+- NuGet `Umbraco.SqlServerCE` 4.0.0.1 carries `lib/net472/System.Data.SqlServerCe.dll` and
+  native `runtimes/win-x64/native/*.dll` (`sqlceme40`, `sqlcese40`, `sqlceca40`, `sqlceqp40`,
+  `sqlcecompact40`, `sqlceer40EN` + VC90 CRT). Copy both next to each other.
+- Connection string: `Data Source=<copy>.wmdb;Mode=Read Only;Temp File Directory=<dir>;`
+  (read-only mode fails without a temp path: "Opening a database as read-only requires a temp path").
+- `Open()` succeeded; `INFORMATION_SCHEMA.TABLES` = **15 tables**.
+
+Tables (15): `DeletedFilesCore`, `DeviceCore`, `DeviceMediaCore`, `DeviceShareCore`,
+`MetadataRequestCore`, `MusicCore`, `MusicExtended`, `OtherCore`, `PhotoCore`, `PhotoExtended`,
+`PlaylistCore`, `RadioCore`, `UserCore`, `VideoCore`, `VideoExtended`.
+
+Row counts on the 47 MB sample: MusicCore 6903, MusicExtended 6903, PlaylistCore 13,
+PhotoCore 231, VideoCore 9, UserCore 1, DeviceCore 2, RadioCore 0.
+
+`MusicCore` has **67 columns** (matches the record header count 0x43) - e.g.
+`Track.Title nvarchar(4000)`, `Track.FileUrl nvarchar(4000)`, `Track.FileUrlExText ntext`,
+`Track.Duration ulong`, `Track.YearReleased ulong`, `Track.FileSize ubigint`,
+`Track.AudioFormat uniqueidentifier`, `Artist.Name nvarchar(4000)`, `Album.Title nvarchar(4000)`,
+`User.Rating ulong`, `User.Playcount.Total ulong`, `Track.HasHMEACL bit`, ...
+(see `INFORMATION_SCHEMA.COLUMNS`).
+
+Sample query (MusicCore, ordered by title):
+`Song for Sendai (original mix)` | path | The Thrillseekers | A State of Trance Radio Top 15: May 2011
+`Take on Me` | path | a-ha | Revolutions in Sound ... | `Input` | path | A.L.I.S.O.N | Signal Flow
+
+Note / correction to Layer 6: the "table prefixes" listed there (Album, Artist, Genre, ...) are
+**column-name prefixes** (`Album.Title`, `Artist.Name`, ...), not tables - the real tables are the
+15 `*Core` / `*Extended` tables above.
+
+Script kept at `sqlce/sqlce_read.ps1` (this repo).
