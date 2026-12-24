@@ -17,6 +17,9 @@ The file is a **SQL Server Compact Edition (SSCE)** page store embedded in `wmp.
 
 Full details, evidence and code anchors: [wmdb-format.md](wmdb-format.md).
 
+Answer posted to Reverse Engineering Stack Exchange:
+https://reverseengineering.stackexchange.com/a/33808
+
 ## Quick start
 
 Copy the database while WMP is closed (or with `FileShare.ReadWrite`), then:
